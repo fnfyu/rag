@@ -1,5 +1,6 @@
 """Lazy, source-aware RAG indexing and hybrid retrieval service."""
 
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import logging
 import json
@@ -22,7 +23,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from config import Settings, settings
 from context_composer import ContextPack, compose_context
 from structure import structure_parents, structure_children
-from retrieval import CrossEncoderReranker, HybridRetriever, RetrievalMethod, RetrievalTrace
+from retrieval import CrossEncoderReranker, HybridRetriever, RetrievalCache, RetrievalMethod, RetrievalTrace
+from utils import db_pool_status
 
 logger = logging.getLogger(__name__)
 QUERY_REWRITE_PROMPT = ChatPromptTemplate.from_messages(
@@ -70,6 +72,14 @@ class RAGService:
         self._retrievers: dict[str, HybridRetriever] = {}
         self._bm25_retrievers: dict[str, HybridRetriever] = {}
         self._retriever_lock = RLock()
+        self._retrieval_cache = RetrievalCache(
+            max_size=getattr(self.settings, "retrieval_cache_max_size", 256),
+            ttl_seconds=getattr(self.settings, "retrieval_cache_ttl_seconds", 60.0),
+        )
+        self._recall_executor = ThreadPoolExecutor(
+            max_workers=max(2, int(getattr(self.settings, "retrieval_parallel_workers", 4))),
+            thread_name_prefix="hybrid-recall",
+        )
         separators = ["\n\n", "\n", "。", "！", "？", "；", "，"]
         self._parent_splitter = RecursiveCharacterTextSplitter(
             chunk_size=self.settings.parent_chunk_size,
@@ -184,6 +194,7 @@ class RAGService:
             context_token_budget=getattr(self.settings, "context_token_budget", 6000),
             context_max_documents=getattr(self.settings, "context_max_documents", 8),
             context_neighbor_chars=getattr(self.settings, "context_neighbor_chars", 240),
+            recall_executor=self._recall_executor,
         )
 
     def _build_bm25_adapter(self, collection_name: str, where: dict | None = None) -> HybridRetriever:
@@ -247,11 +258,19 @@ class RAGService:
         expand_parent: bool | None = None,
         *,
         where: dict | None = None,
+        use_cache: bool = True,
     ) -> RetrievalTrace:
         """Apply optional source/version selection before lexical/vector ranking.
 
         Scoped adapters are not cached, so one request cannot contaminate another.
         """
+        cache_key: tuple[Any, ...] | None = None
+        if where is None and use_cache:
+            cache_key = (collection_name, str(method).lower(), query.strip(), limit, expand_parent)
+            cached_trace = self._retrieval_cache.get(cache_key)
+            if cached_trace is not None:
+                return cached_trace
+
         if where is not None:
             lexical = self._build_bm25_adapter(collection_name, where=where)
             if method == "bm25":
@@ -262,12 +281,15 @@ class RAGService:
                 retriever = self._hybrid_retriever(vector, lexical.lexical_retriever)
         else:
             retriever = self.build_bm25_retriever(collection_name) if method == "bm25" else self.build_retriever(collection_name)
-        return retriever.retrieve_with_trace(
+        trace = retriever.retrieve_with_trace(
             query,
             method=method,
             limit=limit,
             expand_parent=expand_parent,
         )
+        if cache_key is not None:
+            self._retrieval_cache.put(cache_key, trace)
+        return trace
 
     def compose_context(self, documents: list[Document], token_budget: int | None = None) -> ContextPack:
         """Compose raw evidence across retrieval rounds under one estimated budget."""
@@ -302,6 +324,7 @@ class RAGService:
                 self.record_manager.delete_keys(old_keys)
         except Exception:
             logger.exception("record-manager cleanup failed for empty source %s", source_id)
+        self._retrieval_cache.invalidate(collection_name)
 
     @staticmethod
     def _find_text_offset(full_text: str, content: str, cursor: int, overlap: int) -> int:
@@ -459,6 +482,7 @@ class RAGService:
         with self._retriever_lock:
             self._retrievers.pop(collection_name, None)
             self._bm25_retrievers.pop(collection_name, None)
+        self._retrieval_cache.invalidate(collection_name)
         return len(non_empty_splits)
 
     def health_report(self) -> dict[str, Any]:
@@ -519,6 +543,8 @@ class RAGService:
                 "vector_store": self._client is not None,
                 "llm": self._llm is not None,
             },
+            "db_pool": db_pool_status(),
+            "retrieval_cache": self._retrieval_cache.stats(),
         }
 
     def _load_document(self, path: Path, *, source_id: str | None = None) -> list[Document]:

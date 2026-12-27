@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from dataclasses import dataclass, field
 import logging
 import math
 import time
 from hashlib import sha1
-from threading import RLock
+from threading import Lock, RLock
 from typing import Any, Callable, Literal
 
 from langchain_core.documents import Document
@@ -50,6 +53,8 @@ class RetrievalTrace:
     errors: list[str] = field(default_factory=list)
     candidate_count: int = 0
     duration_ms: int = 0
+    cache_hit: bool = False
+    parallel_recall: bool = False
 
     @property
     def result_count(self) -> int:
@@ -72,10 +77,102 @@ class RetrievalTrace:
             "candidate_count": self.candidate_count,
             "result_count": self.result_count,
             "duration_ms": self.duration_ms,
+            "cache_hit": self.cache_hit,
+            "parallel_recall": self.parallel_recall,
             "retryable": self.retryable,
             "stages": self.stages,
             "errors": list(self.errors),
         }
+
+    def clone(self, *, cache_hit: bool | None = None) -> "RetrievalTrace":
+        """Return an isolated copy so callers cannot mutate cached traces."""
+        copied = RetrievalTrace(
+            query=self.query,
+            requested_method=self.requested_method,
+            effective_method=self.effective_method,
+            documents=[
+                Document(page_content=doc.page_content, metadata=deepcopy(doc.metadata))
+                for doc in self.documents
+            ],
+            stages=deepcopy(self.stages),
+            status=self.status,
+            fallback_reason=self.fallback_reason,
+            fallback_reasons=list(self.fallback_reasons),
+            errors=list(self.errors),
+            candidate_count=self.candidate_count,
+            duration_ms=self.duration_ms,
+            cache_hit=self.cache_hit if cache_hit is None else cache_hit,
+            parallel_recall=self.parallel_recall,
+        )
+        return copied
+
+
+class RetrievalCache:
+    """Thread-safe LRU + TTL cache for retrieval traces with collection invalidation."""
+
+    def __init__(self, max_size: int = 256, ttl_seconds: float = 60.0) -> None:
+        self.max_size = max(0, int(max_size))
+        self.ttl_seconds = max(0.0, float(ttl_seconds))
+        self._lock = Lock()
+        self._entries: OrderedDict[tuple[Any, ...], tuple[float, RetrievalTrace]] = OrderedDict()
+        self._hits = 0
+        self._misses = 0
+
+    @property
+    def enabled(self) -> bool:
+        return self.max_size > 0 and self.ttl_seconds > 0
+
+    def get(self, key: tuple[Any, ...]) -> RetrievalTrace | None:
+        if not self.enabled:
+            return None
+        now = time.monotonic()
+        with self._lock:
+            item = self._entries.get(key)
+            if item is None:
+                self._misses += 1
+                return None
+            expires_at, trace = item
+            if now >= expires_at:
+                self._entries.pop(key, None)
+                self._misses += 1
+                return None
+            self._entries.move_to_end(key)
+            self._hits += 1
+            return trace.clone(cache_hit=True)
+
+    def put(self, key: tuple[Any, ...], trace: RetrievalTrace) -> None:
+        if not self.enabled or trace.status == "failed":
+            return
+        expires_at = time.monotonic() + self.ttl_seconds
+        with self._lock:
+            self._entries[key] = (expires_at, trace.clone(cache_hit=False))
+            self._entries.move_to_end(key)
+            while len(self._entries) > self.max_size:
+                self._entries.popitem(last=False)
+
+    def invalidate(self, collection_name: str | None = None) -> int:
+        with self._lock:
+            if collection_name is None:
+                removed = len(self._entries)
+                self._entries.clear()
+                return removed
+            keys = [key for key in self._entries if key and key[0] == collection_name]
+            for key in keys:
+                self._entries.pop(key, None)
+            return len(keys)
+
+    def stats(self) -> dict[str, Any]:
+        with self._lock:
+            total = self._hits + self._misses
+            return {
+                "enabled": self.enabled,
+                "size": len(self._entries),
+                "max_size": self.max_size,
+                "ttl_seconds": self.ttl_seconds,
+                "hits": self._hits,
+                "misses": self._misses,
+                "hit_rate": round(self._hits / total, 4) if total else 0.0,
+            }
 
 
 class CrossEncoderReranker:
@@ -242,6 +339,7 @@ class HybridRetriever:
         context_token_budget: int = 6000,
         context_max_documents: int = 8,
         context_neighbor_chars: int = 240,
+        recall_executor: ThreadPoolExecutor | None = None,
     ) -> None:
         self.vector_retriever = vector_retriever
         self.lexical_retriever = lexical_retriever
@@ -253,6 +351,7 @@ class HybridRetriever:
         self.context_token_budget = context_token_budget
         self.context_max_documents = context_max_documents
         self.context_neighbor_chars = context_neighbor_chars
+        self._recall_executor = recall_executor
 
     def retrieve_with_trace(
         self,
@@ -285,8 +384,19 @@ class HybridRetriever:
             if stage["status"] == "failed":
                 trace.errors.append(stage["error_code"])
         else:
-            vector_documents, vector_stage = self._invoke_stage("vector", query, self.candidate_k)
-            lexical_documents, lexical_stage = self._invoke_stage("bm25", query, self.candidate_k)
+            # 并行执行向量召回与 BM25 词法召回，降低两阶段检索的首阶段耗时
+            trace.parallel_recall = True
+            if self._recall_executor is not None:
+                vector_future = self._recall_executor.submit(self._invoke_stage, "vector", query, self.candidate_k)
+                lexical_future = self._recall_executor.submit(self._invoke_stage, "bm25", query, self.candidate_k)
+                vector_documents, vector_stage = vector_future.result()
+                lexical_documents, lexical_stage = lexical_future.result()
+            else:
+                with ThreadPoolExecutor(max_workers=2, thread_name_prefix="hybrid-recall") as executor:
+                    vector_future = executor.submit(self._invoke_stage, "vector", query, self.candidate_k)
+                    lexical_future = executor.submit(self._invoke_stage, "bm25", query, self.candidate_k)
+                    vector_documents, vector_stage = vector_future.result()
+                    lexical_documents, lexical_stage = lexical_future.result()
             trace.stages["vector"] = vector_stage
             trace.stages["bm25"] = lexical_stage
             if vector_stage["status"] == "failed":
@@ -436,12 +546,13 @@ class HybridRetriever:
             scores.items(),
             key=lambda item: (-item[1], self._document_key(documents[item[0]])),
         )
-        for final_rank, (key, document) in enumerate(ordered[: self.candidate_k], start=1):
+        for final_rank, (key, score) in enumerate(ordered[: self.candidate_k], start=1):
+            document = documents[key]
             metadata = dict(document.metadata or {})
             metadata.update(ranks.get(key, {}))
             metadata["candidate_origin"] = "+".join(origins.get(key, []))
             metadata["retrieval_method"] = "rrf"
-            metadata["rrf_score"] = round(scores[key], 6)
+            metadata["rrf_score"] = round(score, 6)
             metadata["final_rank"] = final_rank
             fused.append(Document(page_content=document.page_content, metadata=metadata))
         return fused

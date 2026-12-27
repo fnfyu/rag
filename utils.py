@@ -1,29 +1,103 @@
 """Small PostgreSQL repository layer used by the API routers."""
 
 import json
+import logging
 import uuid
 from contextlib import contextmanager
+from threading import Lock
 from typing import Any, Iterator
 
 import psycopg2
+from psycopg2 import pool as pg_pool
 
 from config import settings
+
+logger = logging.getLogger(__name__)
+_pool_lock = Lock()
+_connection_pool: pg_pool.ThreadedConnectionPool | None = None
+_pool_dsn: str | None = None
 
 
 class DatabaseNotConfigured(RuntimeError):
     """Raised when an endpoint needs PostgreSQL but DATABASE_URL is absent."""
 
 
-@contextmanager
-def get_db_connection() -> Iterator[Any]:
+def _get_pool() -> pg_pool.ThreadedConnectionPool:
+    """Lazily create a thread-safe PostgreSQL connection pool."""
+    global _connection_pool, _pool_dsn
     if not settings.database_url:
         raise DatabaseNotConfigured("DATABASE_URL is not configured. Copy .env.example to .env first.")
+    with _pool_lock:
+        if _connection_pool is None or _pool_dsn != settings.database_url:
+            if _connection_pool is not None:
+                try:
+                    _connection_pool.closeall()
+                except Exception:
+                    logger.warning("failed to close stale database pool", exc_info=True)
+            min_conn = max(1, int(getattr(settings, "db_pool_min_conn", 1)))
+            max_conn = max(min_conn, int(getattr(settings, "db_pool_max_conn", 10)))
+            _connection_pool = pg_pool.ThreadedConnectionPool(min_conn, max_conn, dsn=settings.database_url)
+            _pool_dsn = settings.database_url
+        return _connection_pool
 
-    connection = psycopg2.connect(settings.database_url)
+
+def close_db_pool() -> None:
+    """Release all pooled PostgreSQL connections during graceful shutdown."""
+    global _connection_pool, _pool_dsn
+    with _pool_lock:
+        if _connection_pool is not None:
+            try:
+                _connection_pool.closeall()
+            finally:
+                _connection_pool = None
+                _pool_dsn = None
+
+
+def db_pool_status() -> dict[str, Any]:
+    """Inspect pool configuration/state without opening any connection."""
+    with _pool_lock:
+        initialized = _connection_pool is not None
+    return {
+        "configured": bool(settings.database_url),
+        "initialized": initialized,
+        "min_conn": max(1, int(getattr(settings, "db_pool_min_conn", 1))),
+        "max_conn": max(1, int(getattr(settings, "db_pool_max_conn", 10))),
+    }
+
+
+@contextmanager
+def get_db_connection() -> Iterator[Any]:
+    pool = _get_pool()
+    connection = pool.getconn()
+    broken = False
+    rolled_back = False
     try:
         yield connection
+    except Exception:
+        # 仅在连接仍存活时回滚未提交事务，避免脏连接被后续请求复用
+        if getattr(connection, "closed", 0) == 0:
+            try:
+                connection.rollback()
+                rolled_back = True
+            except Exception:
+                broken = True
+        else:
+            broken = True
+        raise
     finally:
-        connection.close()
+        if getattr(connection, "closed", 0) != 0:
+            broken = True
+        elif not broken and not rolled_back:
+            try:
+                # 清理只读查询留下的 idle-in-transaction 状态
+                if getattr(connection, "status", None) != psycopg2.extensions.STATUS_READY:
+                    connection.rollback()
+            except Exception:
+                broken = True
+        try:
+            pool.putconn(connection, close=broken)
+        except Exception:
+            logger.warning("failed to return PostgreSQL connection to pool", exc_info=True)
 
 
 def get_collection_name_from_db(conversation_id: str) -> str:

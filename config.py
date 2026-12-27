@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     app_host: str = "127.0.0.1"
     app_port: int = 8000
     database_url: str | None = None
+    db_pool_min_conn: int = 1
+    db_pool_max_conn: int = 10
     api_key: str | None = None
     embedding_model: str | None = None
     embedding_device: str = "cpu"
@@ -30,6 +32,9 @@ class Settings(BaseSettings):
     candidate_k: int = 20
     final_context_k: int = 6
     rrf_k: int = 60
+    retrieval_cache_ttl_seconds: float = 60.0
+    retrieval_cache_max_size: int = 256
+    retrieval_parallel_workers: int = 4
     reranker_model: str | None = None
     reranker_timeout_seconds: float = 20.0
     query_rewrite_enabled: bool = True
