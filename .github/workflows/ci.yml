@@ -21,7 +21,7 @@ jobs:
       - name: Syntax check
         run: python -m py_compile *.py scripts/*.py
       - name: Run unit tests
-        run: pytest -q
+        run: python -m pytest -q
 
   frontend-build:
     runs-on: ubuntu-latest
