@@ -1,16 +1,252 @@
 {
-  "snapshot_id": "eval-8d71c7c8720c",
+  "snapshot_id": "eval-079c79e2a6a9",
+  "indexing_strategy": "legacy_recursive",
+  "structure_indexing_enabled": false,
   "collection_name": "eval_evidence_rag_v1",
-  "corpus": "evaluation/corpus",
+  "corpus": "evaluation\\corpus",
   "files": [
-    {"filename": "citations.md", "source_id": "eval:citations.md", "sha256": "fd3849d8b142fb15b8a94f9585adb00fadd90da2b8b81e918e7a0ccd61dab379", "chunk_count": 1, "expected_first_chunk_id": "eval:citations.md:0:0"},
-    {"filename": "evaluation.md", "source_id": "eval:evaluation.md", "sha256": "e52f944d05abf12669bbf272402b593d2b8aba899e9e347d650a61e59b4bdb0a", "chunk_count": 1, "expected_first_chunk_id": "eval:evaluation.md:0:0"},
-    {"filename": "fallback.md", "source_id": "eval:fallback.md", "sha256": "68213bc0256dc1b887e47f909771ea8e0ad13238fa9e629bcfc430842f39c071", "chunk_count": 1, "expected_first_chunk_id": "eval:fallback.md:0:0"},
-    {"filename": "indexing.md", "source_id": "eval:indexing.md", "sha256": "82e17b1e119e44b9840008dd7371eba5c93c03765c8a39317abcad88d86debe2", "chunk_count": 1, "expected_first_chunk_id": "eval:indexing.md:0:0"},
-    {"filename": "operations.md", "source_id": "eval:operations.md", "sha256": "fb633230ddf20cabc0c4bb5ffd2a15ab23c26837c644833de2d40827612186d6", "chunk_count": 1, "expected_first_chunk_id": "eval:operations.md:0:0"},
-    {"filename": "parent-child.md", "source_id": "eval:parent-child.md", "sha256": "427c42c82346446f89bd67d4954fa2f81cdeb7023bde944c465cf06a43f99804", "chunk_count": 1, "expected_first_chunk_id": "eval:parent-child.md:0:0"},
-    {"filename": "retrieval.md", "source_id": "eval:retrieval.md", "sha256": "c6f41c17396680c3e7bc881e2877b68aada78f856d7ac3168c9b0a15fbfdaec2", "chunk_count": 1, "expected_first_chunk_id": "eval:retrieval.md:0:0"},
-    {"filename": "security.md", "source_id": "eval:security.md", "sha256": "a49f8488d2f254ea161b700dd2518a378ccfeebdb92941560a8eb3a18297ae46", "chunk_count": 1, "expected_first_chunk_id": "eval:security.md:0:0"}
+    {
+      "filename": "adaptive-multihop-research.md",
+      "source_id": "eval:adaptive-multihop-research.md",
+      "sha256": "cb639bfd632b5be6a91c27a02678a01e556f8c2bb48ae242ea2606567a2e842a",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:adaptive-multihop-research.md:0:0",
+      "chunk_ids": [
+        "eval:adaptive-multihop-research.md:0:0"
+      ]
+    },
+    {
+      "filename": "citations.md",
+      "source_id": "eval:citations.md",
+      "sha256": "fd3849d8b142fb15b8a94f9585adb00fadd90da2b8b81e918e7a0ccd61dab379",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:citations.md:0:0",
+      "chunk_ids": [
+        "eval:citations.md:0:0"
+      ]
+    },
+    {
+      "filename": "claim-audit-pipeline.md",
+      "source_id": "eval:claim-audit-pipeline.md",
+      "sha256": "3c09be81cdd7515468eb64a3b15b907d291bc963b9e1083c6732744c833e43e0",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:claim-audit-pipeline.md:0:0",
+      "chunk_ids": [
+        "eval:claim-audit-pipeline.md:0:0"
+      ]
+    },
+    {
+      "filename": "context-window-budget.md",
+      "source_id": "eval:context-window-budget.md",
+      "sha256": "a95c993b1be3b413449162f94f485598d8aed12d19a292e861c8c8343baeb417",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:context-window-budget.md:0:0",
+      "chunk_ids": [
+        "eval:context-window-budget.md:0:0"
+      ]
+    },
+    {
+      "filename": "cross-encoder-rerank.md",
+      "source_id": "eval:cross-encoder-rerank.md",
+      "sha256": "37f0f3841c1bd44f431e81b16be4a15c7c0910579e2175b2c61d61b5ad4c0cb2",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:cross-encoder-rerank.md:0:0",
+      "chunk_ids": [
+        "eval:cross-encoder-rerank.md:0:0"
+      ]
+    },
+    {
+      "filename": "docker-cicd-deployment.md",
+      "source_id": "eval:docker-cicd-deployment.md",
+      "sha256": "4164ac7db9483a6525c494ae67629e791d26ec39e4b8015d84f9d634423e5e77",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:docker-cicd-deployment.md:0:0",
+      "chunk_ids": [
+        "eval:docker-cicd-deployment.md:0:0"
+      ]
+    },
+    {
+      "filename": "document-versioning-conflict.md",
+      "source_id": "eval:document-versioning-conflict.md",
+      "sha256": "cda2e836ef9304116e642410d44a759bec9468f007f234b656a5c8294abb2476",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:document-versioning-conflict.md:0:0",
+      "chunk_ids": [
+        "eval:document-versioning-conflict.md:0:0"
+      ]
+    },
+    {
+      "filename": "evaluation-methodology.md",
+      "source_id": "eval:evaluation-methodology.md",
+      "sha256": "a3c02f37fdb6701d6510768d1fa011737b0c84f580fb9a767c7aa2cb090aac2c",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:evaluation-methodology.md:0:0",
+      "chunk_ids": [
+        "eval:evaluation-methodology.md:0:0"
+      ]
+    },
+    {
+      "filename": "evaluation.md",
+      "source_id": "eval:evaluation.md",
+      "sha256": "e52f944d05abf12669bbf272402b593d2b8aba899e9e347d650a61e59b4bdb0a",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:evaluation.md:0:0",
+      "chunk_ids": [
+        "eval:evaluation.md:0:0"
+      ]
+    },
+    {
+      "filename": "fallback.md",
+      "source_id": "eval:fallback.md",
+      "sha256": "68213bc0256dc1b887e47f909771ea8e0ad13238fa9e629bcfc430842f39c071",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:fallback.md:0:0",
+      "chunk_ids": [
+        "eval:fallback.md:0:0"
+      ]
+    },
+    {
+      "filename": "fastapi-async-concurrency.md",
+      "source_id": "eval:fastapi-async-concurrency.md",
+      "sha256": "180cdf10dcbff3d24d9e75ec7810879f1c6f70162c24271a7da1d4c9dcfe4727",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:fastapi-async-concurrency.md:0:0",
+      "chunk_ids": [
+        "eval:fastapi-async-concurrency.md:0:0"
+      ]
+    },
+    {
+      "filename": "indexing.md",
+      "source_id": "eval:indexing.md",
+      "sha256": "82e17b1e119e44b9840008dd7371eba5c93c03765c8a39317abcad88d86debe2",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:indexing.md:0:0",
+      "chunk_ids": [
+        "eval:indexing.md:0:0"
+      ]
+    },
+    {
+      "filename": "observability-tracing-metrics.md",
+      "source_id": "eval:observability-tracing-metrics.md",
+      "sha256": "650bae81bc710837734a834c866af2ad8599b721b3c3e2858809790498e220b8",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:observability-tracing-metrics.md:0:0",
+      "chunk_ids": [
+        "eval:observability-tracing-metrics.md:0:0"
+      ]
+    },
+    {
+      "filename": "operations.md",
+      "source_id": "eval:operations.md",
+      "sha256": "fb633230ddf20cabc0c4bb5ffd2a15ab23c26837c644833de2d40827612186d6",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:operations.md:0:0",
+      "chunk_ids": [
+        "eval:operations.md:0:0"
+      ]
+    },
+    {
+      "filename": "parallel-hybrid-recall.md",
+      "source_id": "eval:parallel-hybrid-recall.md",
+      "sha256": "63ed5d2487843c110e3c4ace7bf368f1f69a06202edc341452c37b401c43634c",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:parallel-hybrid-recall.md:0:0",
+      "chunk_ids": [
+        "eval:parallel-hybrid-recall.md:0:0"
+      ]
+    },
+    {
+      "filename": "parent-child.md",
+      "source_id": "eval:parent-child.md",
+      "sha256": "427c42c82346446f89bd67d4954fa2f81cdeb7023bde944c465cf06a43f99804",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:parent-child.md:0:0",
+      "chunk_ids": [
+        "eval:parent-child.md:0:0"
+      ]
+    },
+    {
+      "filename": "pg-connection-pool.md",
+      "source_id": "eval:pg-connection-pool.md",
+      "sha256": "deb00ca6c810ab5611644d3b42e7d79d552402af12701aad522c362bfbe57f81",
+      "chunk_count": 2,
+      "expected_first_chunk_id": "eval:pg-connection-pool.md:0:0",
+      "chunk_ids": [
+        "eval:pg-connection-pool.md:0:0",
+        "eval:pg-connection-pool.md:0:1"
+      ]
+    },
+    {
+      "filename": "pg-mvcc-isolation.md",
+      "source_id": "eval:pg-mvcc-isolation.md",
+      "sha256": "6a929a8a45e1e1f987fc74479ba72882211900cb9f3ece69f5bf9db8cfd88d2c",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:pg-mvcc-isolation.md:0:0",
+      "chunk_ids": [
+        "eval:pg-mvcc-isolation.md:0:0"
+      ]
+    },
+    {
+      "filename": "redis-cache-pitfalls.md",
+      "source_id": "eval:redis-cache-pitfalls.md",
+      "sha256": "d43bbe305c9db12ca58a2f0f06291ee955f6d3bb1d3473f990f0fd4c1f419ecf",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:redis-cache-pitfalls.md:0:0",
+      "chunk_ids": [
+        "eval:redis-cache-pitfalls.md:0:0"
+      ]
+    },
+    {
+      "filename": "retrieval-cache-design.md",
+      "source_id": "eval:retrieval-cache-design.md",
+      "sha256": "31b67f3bf76336a4d16a03fbc9b2de484c238a2421ea893b978193b80e7651bd",
+      "chunk_count": 2,
+      "expected_first_chunk_id": "eval:retrieval-cache-design.md:0:0",
+      "chunk_ids": [
+        "eval:retrieval-cache-design.md:0:0",
+        "eval:retrieval-cache-design.md:0:1"
+      ]
+    },
+    {
+      "filename": "retrieval.md",
+      "source_id": "eval:retrieval.md",
+      "sha256": "c6f41c17396680c3e7bc881e2877b68aada78f856d7ac3168c9b0a15fbfdaec2",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:retrieval.md:0:0",
+      "chunk_ids": [
+        "eval:retrieval.md:0:0"
+      ]
+    },
+    {
+      "filename": "security.md",
+      "source_id": "eval:security.md",
+      "sha256": "a49f8488d2f254ea161b700dd2518a378ccfeebdb92941560a8eb3a18297ae46",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:security.md:0:0",
+      "chunk_ids": [
+        "eval:security.md:0:0"
+      ]
+    },
+    {
+      "filename": "table-deterministic-calc.md",
+      "source_id": "eval:table-deterministic-calc.md",
+      "sha256": "100c98e70322f686149ed33443a666e4c27946e08ee2891e2b4579ba5f473d5e",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:table-deterministic-calc.md:0:0",
+      "chunk_ids": [
+        "eval:table-deterministic-calc.md:0:0"
+      ]
+    },
+    {
+      "filename": "vector-index-hnsw.md",
+      "source_id": "eval:vector-index-hnsw.md",
+      "sha256": "d3c1a18337e989d42235f58fe0247eb483090c427f077dd18a1e0e248926f9e1",
+      "chunk_count": 1,
+      "expected_first_chunk_id": "eval:vector-index-hnsw.md:0:0",
+      "chunk_ids": [
+        "eval:vector-index-hnsw.md:0:0"
+      ]
+    }
   ],
   "chunking": {
     "judgment_unit": "child",

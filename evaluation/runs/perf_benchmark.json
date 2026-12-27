@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-11-20T08:33:19.610438+00:00",
+  "collection": "eval_evidence_rag_v1",
+  "embedding_model": "./bge-small-zh-v1.5",
+  "embedding_device": "cpu",
+  "serial_vs_parallel": {
+    "queries": 20,
+    "serial_rrf_ms": {
+      "avg": 26.003,
+      "p50": 25.158,
+      "p95": 32.508,
+      "max": 33.771
+    },
+    "parallel_rrf_ms": {
+      "avg": 37.289,
+      "p50": 36.364,
+      "p95": 43.433,
+      "max": 48.14
+    }
+  },
+  "cache_benchmark": {
+    "queries": 20,
+    "cold_ms": {
+      "avg": 38.088,
+      "p50": 37.601,
+      "p95": 42.808,
+      "max": 45.356
+    },
+    "warm_cache_hit_ms": {
+      "avg": 0.456,
+      "p50": 0.392,
+      "p95": 0.511,
+      "max": 1.51
+    },
+    "avg_speedup_x": 83.5,
+    "cache_stats": {
+      "enabled": true,
+      "size": 20,
+      "max_size": 256,
+      "ttl_seconds": 60.0,
+      "hits": 20,
+      "misses": 20,
+      "hit_rate": 0.5
+    }
+  },
+  "concurrency_benchmark": {
+    "threads_1": {
+      "workers": 1,
+      "total_requests": 80,
+      "errors": 0,
+      "wall_seconds": 0.802,
+      "qps": 99.75,
+      "latency_ms": {
+        "avg": 9.967,
+        "p50": 0.378,
+        "p95": 39.832,
+        "max": 51.138
+      }
+    },
+    "threads_4": {
+      "workers": 4,
+      "total_requests": 80,
+      "errors": 0,
+      "wall_seconds": 0.66,
+      "qps": 121.19,
+      "latency_ms": {
+        "avg": 31.573,
+        "p50": 0.349,
+        "p95": 116.654,
+        "max": 161.294
+      }
+    },
+    "threads_8": {
+      "workers": 8,
+      "total_requests": 80,
+      "errors": 0,
+      "wall_seconds": 0.723,
+      "qps": 110.67,
+      "latency_ms": {
+        "avg": 64.289,
+        "p50": 0.371,
+        "p95": 212.612,
+        "max": 237.001
+      }
+    }
+  }
+}

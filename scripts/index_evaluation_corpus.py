@@ -79,11 +79,21 @@ def main() -> None:
     for path, record in zip(files, file_records):
         source_id = str(record["source_id"])
         chunk_count = service.index_document(path, args.collection, source_id, path.name, structure_enabled=False)
+        raw_collection = service.client.get_or_create_collection(args.collection)
+        stored = raw_collection.get(where={"source": source_id}, include=["metadatas"])
+        chunk_ids = sorted(
+            {
+                str((meta or {}).get("chunk_id") or (meta or {}).get("child_chunk_id") or "")
+                for meta in (stored.get("metadatas") or [])
+                if (meta or {}).get("chunk_id") or (meta or {}).get("child_chunk_id")
+            }
+        )
         indexed.append(
             {
                 **record,
                 "chunk_count": chunk_count,
-                "expected_first_chunk_id": f"{source_id}:0:0",
+                "expected_first_chunk_id": chunk_ids[0] if chunk_ids else f"{source_id}:0:0",
+                "chunk_ids": chunk_ids,
             }
         )
 

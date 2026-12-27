@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "dataset_id": "evidence-rag-core-zh",
-  "version": "2026-02-01",
-  "description": "Evidence RAG 自建中文核心能力标注问题集：覆盖策略语义、关键词、引用、降级、索引链路、父子片段与安全边界。",
+  "dataset_id": "evidence-rag-engineering-zh-v2",
+  "version": "2026-11-20",
+  "description": "Evidence RAG 扩展中文工程能力标注问题集（80 题 / 24 篇语料 / 26 child chunks）：覆盖并发混合检索、降级熔断、连接池、缓存一致性、多跳编排、语义审计、MVCC、HNSW、Docker/CI 与跨文档多跳。",
   "corpus": "evaluation/corpus",
-  "corpus_snapshot_id": "eval-8d71c7c8720c",
+  "corpus_snapshot_id": "eval-079c79e2a6a9",
   "judgment_unit": "child",
   "qrels_exhaustive": true,
   "annotator": "project-owner",
@@ -13,175 +13,1309 @@
       "id": "retrieval-001",
       "query": "Evidence RAG 的四种检索策略分别是什么，rerank 建立在什么基础上？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["semantic", "multi-hop"],
+      "tags": [
+        "semantic",
+        "multi-hop"
+      ],
       "relevance": [
-        {"chunk_id": "eval:retrieval.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:retrieval.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "retrieval-002",
       "query": "Reciprocal Rank Fusion 在这个项目里如何处理向量和关键词结果？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["exact-keyword"],
+      "tags": [
+        "exact-keyword"
+      ],
       "relevance": [
-        {"chunk_id": "eval:retrieval.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:retrieval.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "retrieval-003",
       "query": "为什么离线评测必须固定 child 片段而不是把 parent expansion 混进召回指标？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["reasoning"],
+      "tags": [
+        "reasoning"
+      ],
       "relevance": [
-        {"chunk_id": "eval:retrieval.md:0:0", "grade": 2},
-        {"chunk_id": "eval:parent-child.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:retrieval.md:0:0",
+          "grade": 2
+        },
+        {
+          "chunk_id": "eval:parent-child.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "metrics-001",
       "query": "Recall@K、MRR 和 nDCG@K 分别衡量什么？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["definition"],
+      "tags": [
+        "definition"
+      ],
       "relevance": [
-        {"chunk_id": "eval:evaluation.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:evaluation.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "metrics-002",
       "query": "nDCG 的 graded gain 在评测脚本中如何计算？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["exact-keyword", "graded"],
+      "tags": [
+        "exact-keyword",
+        "graded"
+      ],
       "relevance": [
-        {"chunk_id": "eval:evaluation.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:evaluation.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "metrics-003",
       "query": "为什么评测运行要记录数据集 fingerprint 和模型配置？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["reproducibility"],
+      "tags": [
+        "reproducibility"
+      ],
       "relevance": [
-        {"chunk_id": "eval:evaluation.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:evaluation.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "citation-001",
       "query": "[S1] 引用校验能够证明回答的事实一定正确吗？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["citation", "boundary"],
+      "tags": [
+        "citation",
+        "boundary"
+      ],
       "relevance": [
-        {"chunk_id": "eval:citations.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:citations.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "citation-002",
       "query": "回答没有来源编号时，系统会把 citation audit 标成什么状态？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["exact-keyword", "citation"],
+      "tags": [
+        "exact-keyword",
+        "citation"
+      ],
       "relevance": [
-        {"chunk_id": "eval:citations.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:citations.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "fallback-001",
       "query": "向量检索失败但 BM25 仍然可用时，系统怎样回答？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["degradation", "semantic"],
+      "tags": [
+        "degradation",
+        "semantic"
+      ],
       "relevance": [
-        {"chunk_id": "eval:fallback.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:fallback.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "fallback-002",
       "query": "reranker 没有配置时，为什么不能把结果标成 rerank？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["degradation", "exact-keyword"],
+      "tags": [
+        "degradation",
+        "exact-keyword"
+      ],
       "relevance": [
-        {"chunk_id": "eval:fallback.md:0:0", "grade": 3},
-        {"chunk_id": "eval:retrieval.md:0:0", "grade": 1}
+        {
+          "chunk_id": "eval:fallback.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:retrieval.md:0:0",
+          "grade": 1
+        }
       ]
     },
     {
       "id": "index-001",
       "query": "上传资料后会经历哪些索引阶段？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["pipeline"],
+      "tags": [
+        "pipeline"
+      ],
       "relevance": [
-        {"chunk_id": "eval:indexing.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:indexing.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "index-002",
       "query": "重新上传同名文件会不会不断产生重复片段？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["pipeline", "reindex"],
+      "tags": [
+        "pipeline",
+        "reindex"
+      ],
       "relevance": [
-        {"chunk_id": "eval:indexing.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:indexing.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "parent-001",
       "query": "子片段和父片段在检索与生成中分别负责什么？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["parent-child"],
+      "tags": [
+        "parent-child"
+      ],
       "relevance": [
-        {"chunk_id": "eval:parent-child.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:parent-child.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "parent-002",
       "query": "聊天来源如何保留命中的 child_chunk_id？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["traceability", "parent-child"],
+      "tags": [
+        "traceability",
+        "parent-child"
+      ],
       "relevance": [
-        {"chunk_id": "eval:parent-child.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:parent-child.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "security-001",
       "query": "资料里的提示注入为什么不能改变助手的检索规则？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["security", "semantic"],
+      "tags": [
+        "security",
+        "semantic"
+      ],
       "relevance": [
-        {"chunk_id": "eval:security.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:security.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "security-002",
       "query": "浏览器收到来源时为什么不能包含服务器绝对路径？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["security", "traceability"],
+      "tags": [
+        "security",
+        "traceability"
+      ],
       "relevance": [
-        {"chunk_id": "eval:security.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:security.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "operations-001",
       "query": "服务启动时会立即加载 embedding 和 Ollama 吗？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "relevance": [
-        {"chunk_id": "eval:operations.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:operations.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "operations-002",
       "query": "缺少 reranker 配置时，知识库问答是否完全不可用？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["operations", "degradation"],
+      "tags": [
+        "operations",
+        "degradation"
+      ],
       "relevance": [
-        {"chunk_id": "eval:operations.md:0:0", "grade": 2},
-        {"chunk_id": "eval:fallback.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:operations.md:0:0",
+          "grade": 2
+        },
+        {
+          "chunk_id": "eval:fallback.md:0:0",
+          "grade": 3
+        }
       ]
     },
     {
       "id": "cross-001",
       "query": "怎样同时做到可评估的排序结果和可回看的回答引用？",
       "collection_name": "eval_evidence_rag_v1",
-      "tags": ["multi-hop", "portfolio"],
+      "tags": [
+        "multi-hop",
+        "portfolio"
+      ],
       "relevance": [
-        {"chunk_id": "eval:evaluation.md:0:0", "grade": 2},
-        {"chunk_id": "eval:citations.md:0:0", "grade": 3}
+        {
+          "chunk_id": "eval:evaluation.md:0:0",
+          "grade": 2
+        },
+        {
+          "chunk_id": "eval:citations.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "pg-pool-001",
+      "query": "多 Worker 部署时，DB_POOL_MAX_CONN 和 PostgreSQL 的 max_connections 需要满足什么约束？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "backend"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:pg-connection-pool.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "pg-pool-002",
+      "query": "为什么每次 HTTP 请求都新建和关闭数据库连接会导致 too many clients already？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "backend"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:pg-connection-pool.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "pg-pool-003",
+      "query": "连接归还连接池前为什么要检查 STATUS_READY 并清理 idle in transaction 状态？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "backend"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:pg-connection-pool.md:0:1",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:pg-connection-pool.md:0:0",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "pg-pool-004",
+      "query": "检测到数据库长连接意外断开后，连接池如何防止坏连接污染后续请求？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "backend"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:pg-connection-pool.md:0:1",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "cache-001",
+      "query": "RetrievalCache 的缓存键包含哪几个维度，如何防止不同知识库之间串扰？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "cache"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:retrieval-cache-design.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "cache-002",
+      "query": "热点问题命中缓存后，为什么必须返回 RetrievalTrace.clone() 而不是原对象引用？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "cache"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:retrieval-cache-design.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "cache-003",
+      "query": "新上传文档入库后，怎么保证检索缓存不会继续返回过期的旧片段？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "cache"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:retrieval-cache-design.md:0:1",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:retrieval-cache-design.md:0:0",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "cache-004",
+      "query": "为什么离线评测调用 retrieve_trace 时必须传 use_cache=False？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "evaluation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:retrieval-cache-design.md:0:1",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:evaluation-methodology.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "parallel-001",
+      "query": "HybridRetriever 如何用 ThreadPoolExecutor 把双路召回耗时从串行相加压缩到取最大值？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "concurrency"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:parallel-hybrid-recall.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "parallel-002",
+      "query": "环境变量名称或报错代码用纯向量搜经常漏掉，工程上怎么补齐这一短板？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "retrieval"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:parallel-hybrid-recall.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:retrieval.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "parallel-003",
+      "query": "RRF_K=60 的平滑常数有什么作用，得分相同时按什么顺序打破并列？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "retrieval"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:parallel-hybrid-recall.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:retrieval.md:0:0",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "parallel-004",
+      "query": "为什么 RRF 不需要把余弦相似度和 BM25 分数做线性归一化就能融合？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "retrieval"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:parallel-hybrid-recall.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "rerank-001",
+      "query": "相比双塔 Bi-Encoder，Cross-Encoder 为什么更准确但只能放在二阶段重排？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "retrieval"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:cross-encoder-rerank.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "rerank-002",
+      "query": "RERANKER_TIMEOUT_SECONDS 锁超时或者模型加载抛出 OSError 时，退避熔断窗口如何计算？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "degradation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:cross-encoder-rerank.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:fallback.md:0:0",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "rerank-003",
+      "query": "重排模型返回 NaN 或推理失败后，怎么避免每个请求都重复报错引发雪崩？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "degradation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:cross-encoder-rerank.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:fallback.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "rerank-004",
+      "query": "精排降级后如何保证前端和评测报告不会把 RRF 成绩当成 Cross-Encoder 成绩？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "multi-hop",
+        "degradation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:cross-encoder-rerank.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:fallback.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "research-001",
+      "query": "ResearchEngine 的深度研究循环受哪四重硬预算参数约束？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "research"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:adaptive-multihop-research.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "research-002",
+      "query": "复杂问题拆成多个有依赖关系的子问题后，什么情况下会触发早停收敛？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "research"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:adaptive-multihop-research.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "research-003",
+      "query": "多跳补检如果没有引入新的唯一 evidence_key，系统为什么不会死循环？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "research"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:adaptive-multihop-research.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "research-004",
+      "query": "规划器评估证据缺口时，依据的是全部召回候选还是实际选入上下文窗口的片段？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "research"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:adaptive-multihop-research.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:context-window-budget.md:0:0",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "audit-001",
+      "query": "claim_audit 两阶段核验对原子结论的 text 和来源 quote 有什么逐字要求？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "citation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:claim-audit-pipeline.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "audit-002",
+      "query": "为什么光检查回答里有没有 [S1] 编号还不够，还需要逐句做语义一致性审计？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "citation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:claim-audit-pipeline.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:citations.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "audit-003",
+      "query": "如何防御上传文档里隐藏的间接提示词注入攻击，防止篡改回答或审计结论？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "security"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:claim-audit-pipeline.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:security.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "audit-004",
+      "query": "CLAIM_AUDIT_MAX_CLAIMS 的默认值是多少，审计器会不会自动改写原回答？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "citation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:claim-audit-pipeline.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "context-001",
+      "query": "固定字符数盲切长表格会带来什么问题，STRUCTURE_INDEXING_ENABLED 如何解决？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "chunking"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:context-window-budget.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "context-002",
+      "query": "同一父片段内距离不超过 CONTEXT_NEIGHBOR_CHARS 的多个命中窗口怎么处理？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "chunking"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:context-window-budget.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "context-003",
+      "query": "在 6000 Token 上下文预算下，如何防止单篇超长文档挤占其他来源的证据空间？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "chunking"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:context-window-budget.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "context-004",
+      "query": "检索向量化加了结构化标题前缀后，怎么保证前端展示和字符偏移定位不被破坏？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "chunking"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:context-window-budget.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:parent-child.md:0:0",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "async-001",
+      "query": "在 FastAPI async 路由里直接调同步阻塞的 Embedding 或 psycopg2 会有什么后果？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "backend"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:fastapi-async-concurrency.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "async-002",
+      "query": "如何通过线程池卸载和 asyncio.timeout 防止下游 Ollama 卡死拖垮服务？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "backend"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:fastapi-async-concurrency.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "async-003",
+      "query": "HTTP 中间件对 StreamingResponse 记录的 X-Process-Time-Ms 统计的是哪一段耗时？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "observability"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:fastapi-async-concurrency.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:observability-tracing-metrics.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "redis-001",
+      "query": "恶意请求大量查询不存在的 conversation_id 导致直击数据库，属于什么缓存问题，怎么防？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "cache"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:redis-cache-pitfalls.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "redis-002",
+      "query": "超高并发热点键突然过期引发瞬间回源重建，SET NX EX 和 Singleflight 怎么缓解？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "cache"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:redis-cache-pitfalls.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "redis-003",
+      "query": "大批缓存键在同一时刻集中过期导致数据库打挂，工程上如何用 TTL 随机抖动化解？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "cache"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:redis-cache-pitfalls.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "mvcc-001",
+      "query": "PostgreSQL 默认隔离级别是什么，能防脏读吗，什么场景需要 REPEATABLE READ 或 FOR UPDATE？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "database"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:pg-mvcc-isolation.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "mvcc-002",
+      "query": "启用 SERIALIZABLE 隔离级别消除写偏斜时，遇到 40001 错误码应用层该怎么处理？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "database"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:pg-mvcc-isolation.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "mvcc-003",
+      "query": "高频更新状态表为什么会产生死元组和表膨胀，和长事务以及 autovacuum 有什么关系？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "database"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:pg-mvcc-isolation.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:pg-connection-pool.md:0:1",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "hnsw-001",
+      "query": "HNSW 索引构建期的 M、ef_construction 与查询期的 ef_search 分别影响什么？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "vector-db"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:vector-index-hnsw.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "hnsw-002",
+      "query": "HNSW 图索引相比 IVF_PQ 倒排索引，在内存占用、增量插入和召回率上各有什么优劣？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "vector-db"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:vector-index-hnsw.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "hnsw-003",
+      "query": "为什么 Chroma 默认的图索引在高频删除后容易产生图空洞？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "vector-db"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:vector-index-hnsw.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "version-001",
+      "query": "同名资料多次上传时，如何通过 SHA-256 哈希去重并保证历史报告引用不失效？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "versioning"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:document-versioning-conflict.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "version-002",
+      "query": "为什么不能默认把后上传的文件当成唯一正确版本直接覆盖旧结论？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "versioning"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:document-versioning-conflict.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "version-003",
+      "query": "version_analysis.py 对比两个资料版本差异后，如何关联受影响的旧报告章节？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "versioning"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:document-versioning-conflict.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "obs-001",
+      "query": "评估 RAG 检索延迟为什么不能只看平均值，还需要 P50、P95 分位数和降级率？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "observability"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:observability-tracing-metrics.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "obs-002",
+      "query": "为什么容器健康检查端点 /health 绝不能触发本地模型加载或外部下载？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "observability"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:observability-tracing-metrics.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:operations.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "obs-003",
+      "query": "RetrievalTrace 会结构化记录检索管线中哪些阶段的耗时？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "observability"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:observability-tracing-metrics.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "docker-001",
+      "query": "Nginx 反向代理 FastAPI 的 SSE 接口时，为什么必须配置 proxy_buffering off？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "devops"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:docker-cicd-deployment.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "docker-002",
+      "query": "Vue 前端采用 Docker 多阶段构建从 node:20-alpine 切到 nginx:1.27-alpine 有什么收益？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "devops"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:docker-cicd-deployment.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "docker-003",
+      "query": "docker-compose.yml 如何自动初始化 PostgreSQL 表结构并保证后端在数据库就绪后启动？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "devops"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:docker-cicd-deployment.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "docker-004",
+      "query": "GitHub Actions CI 在每次 Push 和 PR 时会并行执行哪几项质量门禁？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "devops"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:docker-cicd-deployment.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "table-001",
+      "query": "为什么数值统计要用 Python 的 decimal.Decimal 而不是让大模型心算或用二进制浮点？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "multimodal"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:table-deterministic-calc.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "table-002",
+      "query": "PyMuPDF 提取 PDF 页区证据时，如何区分原始文字 is_literal 和机器视觉描述？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "exact-keyword",
+        "multimodal"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:table-deterministic-calc.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "table-003",
+      "query": "表格计算结果返回公式、单位和来源行号对审计有什么帮助？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "multimodal"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:table-deterministic-calc.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "eval-m-001",
+      "query": "为什么检索标注要使用 Graded Qrels 分级相关性而不是简单的 0/1 二元标签？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "evaluation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:evaluation-methodology.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:evaluation.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "eval-m-002",
+      "query": "Recall@K、MRR 和 nDCG@K 三个指标分别侧重衡量排序结果的哪个维度？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "semantic",
+        "evaluation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:evaluation-methodology.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:evaluation.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "eval-m-003",
+      "query": "离线检索评测为什么必须关闭 parent expansion、query_rewrite 和检索缓存？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "multi-hop",
+        "evaluation"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:evaluation-methodology.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:retrieval-cache-design.md:0:1",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "multi-001",
+      "query": "高并发请求下，后端如何同时通过连接池、线程池隔离和检索缓存避免服务雪崩？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "multi-hop",
+        "backend"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:pg-connection-pool.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:fastapi-async-concurrency.md:0:0",
+          "grade": 2
+        },
+        {
+          "chunk_id": "eval:retrieval-cache-design.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "multi-002",
+      "query": "如何构建从并发混合检索、降级追踪到离线分位数评测的端到端检索质量闭环？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "multi-hop",
+        "retrieval"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:parallel-hybrid-recall.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:observability-tracing-metrics.md:0:0",
+          "grade": 2
+        },
+        {
+          "chunk_id": "eval:evaluation-methodology.md:0:0",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "multi-003",
+      "query": "从文档上传更新到多轮问答审计，系统怎样处理同名版本冲突并避免旧缓存干扰？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "multi-hop",
+        "versioning"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:document-versioning-conflict.md:0:0",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:retrieval-cache-design.md:0:1",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "multi-004",
+      "query": "对比单机进程内 RetrievalCache 与分布式 Redis 缓存在失效与高并发击穿上的治理差异。",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "multi-hop",
+        "cache"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:retrieval-cache-design.md:0:1",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:redis-cache-pitfalls.md:0:0",
+          "grade": 3
+        }
+      ]
+    },
+    {
+      "id": "multi-005",
+      "query": "为什么在 PostgreSQL 高频更新任务表时，连接池清理 idle in transaction 对抑制表膨胀至关重要？",
+      "collection_name": "eval_evidence_rag_v1",
+      "tags": [
+        "multi-hop",
+        "database"
+      ],
+      "relevance": [
+        {
+          "chunk_id": "eval:pg-connection-pool.md:0:1",
+          "grade": 3
+        },
+        {
+          "chunk_id": "eval:pg-mvcc-isolation.md:0:0",
+          "grade": 3
+        }
       ]
     }
   ]

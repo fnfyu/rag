@@ -96,7 +96,11 @@ def _validate_manifest(dataset: Any, manifest_path: Path, service: Any) -> dict[
         path = corpus_path / str(record.get("filename") or "")
         if not path.exists() or sha256(path.read_bytes()).hexdigest() != record.get("sha256"):
             raise ValueError(f"corpus file hash mismatch: {path.name}")
-        expected_ids.add(str(record.get("expected_first_chunk_id") or ""))
+        chunk_ids = record.get("chunk_ids")
+        if isinstance(chunk_ids, list) and chunk_ids:
+            expected_ids.update(str(cid) for cid in chunk_ids if cid)
+        else:
+            expected_ids.add(str(record.get("expected_first_chunk_id") or ""))
     missing_labels = [
         f"{case.case_id}:{chunk_id}"
         for case in dataset.cases
@@ -171,6 +175,7 @@ def main() -> None:
             limit=limit,
             method=method,
             expand_parent=False,
+            use_cache=False,
         )
         return RetrievalResult(hits=trace.documents, trace=trace.to_public_dict())
 

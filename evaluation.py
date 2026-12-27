@@ -285,6 +285,7 @@ def evaluate_dataset(
     failures: list[dict[str, str]] = []
     effective_seen: dict[str, list[str]] = {variant: [] for variant in normalized_variants}
     failed_cases: dict[str, int] = {variant: 0 for variant in normalized_variants}
+    latencies_ms: dict[str, list[float]] = {variant: [] for variant in normalized_variants}
 
     for case in dataset.cases:
         result: dict[str, Any] = {
@@ -311,6 +312,9 @@ def evaluate_dataset(
             if trace is not None:
                 strategy_result["trace"] = dict(trace)
                 effective_seen[variant].append(str(trace.get("effective_method") or variant))
+                duration_value = _optional_float(trace.get("duration_ms"))
+                if duration_value is not None and duration_value >= 0:
+                    latencies_ms[variant].append(duration_value)
                 if trace.get("status") == "failed":
                     failed_cases[variant] += 1
                     failures.append(
@@ -354,6 +358,8 @@ def evaluate_dataset(
         summary[variant]["effective_method"] = state["effective_method"]
         summary[variant]["degraded_cases"] = state["degraded_cases"]
         summary[variant]["failed_cases"] = state["failed_cases"]
+        if latencies_ms[variant]:
+            summary[variant]["latency_ms"] = _summarize_latency(latencies_ms[variant])
     return {
         "schema_version": "1.0",
         "dataset": {
@@ -387,6 +393,23 @@ def _empty_summary(cutoffs: Sequence[int]) -> dict[str, float]:
         keys[f"recall@{cutoff}"] = 0.0
         keys[f"ndcg@{cutoff}"] = 0.0
     return keys
+
+
+def _summarize_latency(samples: Sequence[float]) -> dict[str, float]:
+    ordered = sorted(samples)
+    count = len(ordered)
+
+    def percentile(ratio: float) -> float:
+        if count == 1:
+            return ordered[0]
+        index = min(count - 1, max(0, math.ceil(ratio * count) - 1))
+        return ordered[index]
+
+    return {
+        "avg": round(sum(ordered) / count, 2),
+        "p50": round(percentile(0.50), 2),
+        "p95": round(percentile(0.95), 2),
+    }
 
 
 def _summarize_effective_method(requested: str, seen: Sequence[str]) -> str:
