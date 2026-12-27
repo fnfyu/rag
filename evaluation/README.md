@@ -1,39 +1,43 @@
-# Evidence RAG 标注问题集
+# Evidence RAG 标注问题集与性能基准
 
-这里是项目自建的、可版本化的中文核心能力 benchmark，而不是从公开数据集复制的样例。
+这里是项目自建的、可版本化的中文工程能力 benchmark，而不是从公开数据集复制的样例。
 
-- `dataset.json`：19 条带 qrels 的问题，覆盖 exact keyword、语义改写、混合检索、引用、降级、索引链路、父子片段和安全边界。
-- `corpus/`：8 份与项目能力对应的短资料，每份在固定 legacy_recursive 切分配置下产生一个 child evidence；索引 CLI 显式关闭结构切分以保持 qrels 不变。
-- `corpus-manifest.json`：运行索引脚本后生成，记录 corpus 文件 hash 和预期 evidence ID。
-- `runs/latest.json`：运行评测 CLI 后生成，默认不提交虚构结果。
+- `dataset.json`（`evidence-rag-engineering-zh-v2`）：**80 条**带分级相关度（graded qrels）的中文问题，覆盖 exact keyword（环境变量/错误码）、口语化语义改写、并发混合检索、降级熔断、连接池、缓存一致性、多跳研究、逐结论语义审计、MVCC、HNSW、Docker/CI 与跨文档多跳关联。
+- `corpus/`：**24 篇**中文后端与 RAG 架构/运维资料（含大量语义相近的 hard negatives），在固定 `legacy_recursive` 切分配置下产生 **26 个** child evidence；索引 CLI 显式关闭结构切分以保持 qrels 口径稳定。
+- `corpus-manifest.json`：运行索引脚本后生成，记录每个语料文件的 `SHA-256` 哈希、切分参数以及完整的 `chunk_ids` 列表。
+- `runs/latest.json`：运行评测 CLI 后生成的真实消融报告（含 Recall@K、MRR、nDCG@K、降级统计与 `latency_ms` 的 `avg`/`p50`/`p95`）。
+- `runs/perf_benchmark.json`：运行并发与缓存压测脚本生成的真实性能基准报告。
 
-## 标注约定
+## 标注与防口径污染约定
 
-- 判定单元是 child evidence ID（`source_id:parent_index:child_index`），parent 扩展不参与指标。
-- `relevance` 数组只列出**已判定为相关**的片段，等级 1–3；未列出的 child evidence 视为等级 0（不相关），因此 `qrels_exhaustive: true` 表示当前 8 个 child evidence 都已过判断，而不是"只标注了正例"。
-- 改变切分配置会改变 evidence ID，必须重新生成 `corpus-manifest.json` 并提升数据集版本。
-- 报告汇总里 `summary.<strategy>.effective_method` / `degraded_cases` / `failed_cases` 与 `run.effective_strategies` 记录每个策略**实际**用了哪条排序路径：`rerank` 未配置或加载失败时该值是 `rrf`，不会把 RRF 成绩呈现为 Cross-Encoder 成绩。
+- 判定单元固定为 child evidence ID（`source_id:parent_index:child_index`），禁用 `parent expansion`、`query_rewrite` 且评测强制传入 `use_cache=False` 穿透检索缓存。
+- `relevance` 数组只列出**已判定为相关**的片段，等级 1–3；未列出的 child evidence 视为等级 0（不相关），`qrels_exhaustive: true` 表示当前全部 26 个 child evidence 均已完成人工相关性判断。
+- 改变切分配置或增删语料会改变 evidence ID 与 `snapshot_id`，必须重新生成 `corpus-manifest.json` 并同步提升数据集版本。
+- 报告汇总中 `summary.<strategy>.effective_method` / `degraded_cases` / `failed_cases` 与 `run.effective_strategies` 记录每个策略**实际**执行的排序路径：`rerank` 未配置或权重缺失时该值为 `rrf`，严禁将 RRF 成绩冒充为 Cross-Encoder 成绩。
 
 ## 可复现运行
 
 ```powershell
-# 先配置 EMBEDDING_MODEL、CHROMA_PATH 等环境变量
+# 1. 索引 24 篇语料并生成 corpus-manifest.json（需配置 EMBEDDING_MODEL）
 py -3 scripts/index_evaluation_corpus.py
+
+# 2. 运行 80 题四策略检索消融实验（只调用检索，不调用 Ollama）
 py -3 scripts/evaluate_retrieval.py evaluation/dataset.json `
   --methods vector,bm25,rrf,rerank `
   --cutoffs 1,3,5,10 `
   --output evaluation/runs/latest.json
-```
 
-评测只调用检索，不调用 Ollama。`rerank` 未配置或加载失败时，报告中的每题 trace 会把 `effective_method` 标为 `rrf`，因此不能把降级结果当成 Cross-Encoder 的真实成绩。
+# 3. 运行串行/并行召回、LRU+TTL 缓存加速与多线程 QPS 压测
+py -3 scripts/benchmark_retrieval_perf.py --output evaluation/runs/perf_benchmark.json
+```
 
 ## 独立研究能力案例
 
-新增 [research/cases.json](research/cases.json)与[虚构部署资料](research/corpus/)覆盖跨文档比较、依赖多跳、表格操作、版本冲突与资料不足，不改变原 19 问的 child qrels。
+[research/cases.json](research/cases.json) 与 [research/corpus/](research/corpus/) 覆盖跨文档比较、依赖多跳、表格操作、版本冲突与资料不足，独立于 80 题检索排序基准集。
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/run_research_cases.py --mode offline
 .\.venv\Scripts\python.exe scripts/run_research_cases.py --mode live --case dependency-multihop
 ```
 
-离线模式运行真实结构解析、BM25、图遍历、上下文编排和 quote 锚定，但规划和 judge 使用明确脚本化 fixture，输出 `is_model_quality_benchmark=false`。它验证功能连接，不能说明真实模型的回答质量、检索提升或事实准确率。真实模式使用配置模型生成实际回答与审计；人工可依据每例 expected_behavior 检查效果。
+离线模式运行真实结构解析、BM25、图遍历、上下文编排和 quote 锚定，但规划和 judge 使用脚本化 fixture（`is_model_quality_benchmark=false`），仅用于验证端到端功能接线与早停收敛，不代表真实模型回答质量。

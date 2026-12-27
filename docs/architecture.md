@@ -47,7 +47,7 @@ Operational details and authentic starter corpus: [V3 guide](<souls-workbench-v3
 
 1. `POST /chat/{conversation_id}` resolves the conversation's knowledge-base collection; multiple conversations share one knowledge base's materials.
 2. Contextual follow-up questions are optionally rewritten by Ollama into a standalone retrieval query. Rewrite timeout/failure keeps the original query and records the outcome in the trace.
-3. `RAGService.retrieve_trace` asks `HybridRetriever.retrieve_with_trace` for the default `rerank` plan. Vector and BM25 candidates are independently retrieved, fused with Reciprocal Rank Fusion, and optionally reranked. If one candidate source fails, the other remains usable; if reranking is absent or fails, `effective_method=rrf` is explicit.
+3. `RAGService.retrieve_trace` checks the thread-safe `RetrievalCache` (LRU + TTL, bypassed when `where` is scoped or `use_cache=False`) and delegates misses to `HybridRetriever.retrieve_with_trace`. Vector and BM25 candidates run concurrently on a shared `ThreadPoolExecutor`, fuse with Reciprocal Rank Fusion (`RRF_K=60`), and optionally rerank via Cross-Encoder. If one candidate source fails, the other remains usable; if reranking is absent or fails, exponential backoff activates and `effective_method=rrf` is explicit. Cached traces are returned as deep-copied clones and invalidated per `collection_name` whenever documents are indexed or removed.
 4. `ResearchEngine` routes auto/quick/research requests. Research plans dependent subquestions, retrieves raw child evidence, deduplicates/interleaves task results, optionally traverses explicit evidence relations, and assesses gaps against evidence that actually fits the composed answer context. It stops for sufficiency, lack of new evidence, or bounded rounds/time/estimated planning tokens. Progress snapshots are observable actions, never hidden chain-of-thought.
 5. `context_composer.compose_context` merges same-parent hit windows, retains multiple child IDs, restores original table-header windows, diversifies sources, and fits the declared approximate evidence budget. Disjoint windows have separate locations; no false combined line interval is asserted. Offline retrieval evaluation continues to use unexpanded child IDs.
 6. Composed raw windows receive `[S1]`, `[S2]`, etc. `citations.py` checks numbering structure; `claim_audit.audit_answer` separately extracts facts and batch-judges support/contradiction/insufficiency using exact source quotes. The configured Ollama model is reused, not an independent truth oracle, and the answer is not automatically rewritten.
@@ -67,19 +67,23 @@ Operational details and authentic starter corpus: [V3 guide](<souls-workbench-v3
 
 Full workflow/API/configuration: [V2 guide](<research-workbench-v2.md>).
 
-## Retrieval evaluation flow
+## Retrieval evaluation and performance benchmark flow
 
-1. `evaluation/dataset.json` contains 19 self-built Chinese questions, a corpus snapshot, exhaustive qrels and graded relevance labels.
-2. `scripts/index_evaluation_corpus.py` indexes the checked-in corpus with deterministic `eval:<filename>:0:0` child IDs and writes a file-hash manifest.
-3. `scripts/evaluate_retrieval.py` runs all requested strategies on the same cases and cutoffs. The metric module deduplicates hits, uses `grade >= 1` for Recall/MRR and `2^grade-1` gain for nDCG.
-4. The JSON report contains dataset fingerprint, run configuration, per-strategy summaries, per-query ranked IDs and safe retrieval traces. Each requested method also carries the strategy that actually produced its results (`run.effective_strategies` plus `summary.<method>.effective_method`, `degraded_cases`, `failed_cases`), so `rerank` fallback is never presented as a real Cross-Encoder result.
-5. `GET /evaluations/retrieval/dataset` exposes dataset provenance; `GET /evaluations/retrieval/latest` exposes the latest real report or an explicit `not_run` state. The Vue evaluation view refuses to invent percentages.
+1. `evaluation/dataset.json` (`evidence-rag-engineering-zh-v2`) contains 80 self-built Chinese questions over 24 engineering/RAG documents (26 child chunks), a corpus snapshot, exhaustive qrels, and graded relevance labels.
+2. `scripts/index_evaluation_corpus.py` indexes the checked-in corpus with deterministic `source_id:parent_index:child_index` child IDs and writes a file-hash + `chunk_ids` manifest (`evaluation/corpus-manifest.json`).
+3. `scripts/evaluate_retrieval.py` runs all requested strategies with `use_cache=False` on the same cases and cutoffs. The metric module deduplicates hits, uses `grade >= 1` for Recall/MRR, `2^grade-1` gain for nDCG, and aggregates per-strategy `latency_ms` (`avg`, `p50`, `p95`).
+4. The JSON report (`evaluation/runs/latest.json`) contains dataset fingerprint, run configuration, per-strategy summaries, per-query ranked IDs, latency percentiles, and safe retrieval traces. Each requested method carries the strategy that actually produced its results (`run.effective_strategies` plus `summary.<method>.effective_method`, `degraded_cases`, `failed_cases`), so `rerank` fallback is never presented as a real Cross-Encoder result.
+5. `scripts/benchmark_retrieval_perf.py` measures serial vs. parallel recall latency, cold vs. LRU+TTL cache hit speedup, and multithreaded QPS (`1/4/8` workers), writing reproducible metrics to `evaluation/runs/perf_benchmark.json`.
+6. `GET /evaluations/retrieval/dataset` exposes dataset provenance; `GET /evaluations/retrieval/latest` exposes the latest real report or an explicit `not_run` state. The Vue evaluation view refuses to invent percentages.
 
 ## Operational behavior
 
-- `/health` reports configuration readiness, retrieval strategy and whether expensive resources were initialized. It never creates embeddings, loads the reranker or calls Ollama.
+- `utils.py` manages PostgreSQL access via a lazily initialized `ThreadedConnectionPool` (`DB_POOL_MIN_CONN` / `DB_POOL_MAX_CONN`), rolling back open transactions before returning connections, evicting closed/broken connections, and calling `close_db_pool()` during FastAPI `lifespan` shutdown.
+- `starter.py` attaches an HTTP observability middleware that propagates or generates `X-Request-ID`, writes `X-Process-Time-Ms` response headers, and emits structured request logs.
+- `/health` reports configuration readiness, retrieval strategy, DB pool initialization state, retrieval cache hit-rate stats, and whether expensive resources were initialized. It never creates embeddings, loads the reranker, opens DB connections, or calls Ollama.
 - `DATABASE_URL` and `EMBEDDING_MODEL` are required only when an operation needs them. Missing database configuration is an HTTP `503`; model/retrieval failures after chat streaming starts become explicit SSE errors rather than import-time resource initialization.
 - `scripts/init_db.sql` owns the schema so a new environment is explicit and reproducible, including `retrieval_trace` migration for existing installations.
+- `docker-compose.yml` wires PostgreSQL 16 (with `init_db.sql` auto-bootstrap), FastAPI backend, and multi-stage Vue/Nginx frontend (with `proxy_buffering off` for SSE); `.github/workflows/ci.yml` runs syntax checks, `pytest`, and frontend production build on push/PR.
 - The frontend uses `/api` as its base URL; Vite config injects the local backend target only in development.
 
 ## Trade-offs

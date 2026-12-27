@@ -1,5 +1,8 @@
-# 评测运行产物
+# 评测与压测运行产物
 
-将 `scripts/evaluate_retrieval.py` 的 `--output` 指向本目录即可生成 `latest.json`。报告包含数据集 fingerprint、四种检索策略、每个 cutoff 的 Recall/MRR/nDCG、逐题命中片段和降级 trace。
+本目录保存基于当前语料快照（`evaluation/corpus-manifest.json`）真实运行生成的 JSON 产物：
 
-仓库不提交没有在当前索引快照上实际运行的百分比；前端在报告不存在时明确显示“暂无真实评测结果”。
+- `latest.json`：由 `scripts/evaluate_retrieval.py` 生成的 **80 题四策略检索消融报告**，包含数据集 fingerprint、各策略 Recall@K / MRR / graded nDCG@K、延迟分位数（`avg` / `p50` / `p95`）、逐题命中片段与真实降级 trace。
+- `perf_benchmark.json`：由 `scripts/benchmark_retrieval_perf.py` 生成的 **串行/并行召回、LRU+TTL 缓存加速比与多线程（1/4/8）QPS 压测报告**。
+
+仓库严禁提交未在当前索引快照上真实运行的虚构百分比；当 `latest.json` 不存在时，API 与前端明确返回 `not_run`（“暂无真实评测结果”）。
